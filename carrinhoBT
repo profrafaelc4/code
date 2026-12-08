@@ -1,0 +1,105 @@
+//carrinho com arduino e app arduino bluetooth controller
+
+int in1 = 8;
+int in2 = 9;
+int in3 = 10;
+int in4 = 11;
+int buzzer = 12;
+
+int numNotas = 10;
+int notas[] = {261, 277, 294, 311, 330, 349, 370, 392, 415, 440};
+
+void setup() {
+  // Inicializa as comunicações seriais
+  Serial.begin(9600);
+
+
+  // Configuração dos pinos
+  pinMode(buzzer, OUTPUT);
+  pinMode(in1, OUTPUT);
+  pinMode(in2, OUTPUT);
+  pinMode(in3, OUTPUT);
+  pinMode(in4, OUTPUT);
+  
+  // Garante que o carrinho inicia parado
+  parar();
+}
+
+void loop() {
+  // Verifica se há dados disponíveis no Bluetooth
+  
+  if (Serial.available() > 0) {
+    char comando = Serial.read();
+    Serial.print("Comando recebido: ");
+    Serial.println(comando);
+
+    // Mapeamento dos comandos padrão enviados por aplicativos de controle Bluetooth
+    switch (comando) {
+      case 'F': // Frente
+        frente();
+        break;
+      case 'B': // Ré / Trás
+        tras();
+        break;
+      case 'L': // Esquerda
+        esquerda();
+        break;
+      case 'R': // Direita
+        direita();
+        break;
+      case 'S': // Parar
+        parar();
+        break;
+      case 'Y': //Buzina 
+    
+        buzina();
+        break;
+
+    }
+  }
+}
+
+// Funções de Movimento do Carrinho
+void frente() {
+  digitalWrite(in1, HIGH);
+  digitalWrite(in2, LOW);
+  digitalWrite(in3, HIGH);
+  digitalWrite(in4, LOW);
+}
+
+void tras() {
+  digitalWrite(in1, LOW);
+  digitalWrite(in2, HIGH);
+  digitalWrite(in3, LOW);
+  digitalWrite(in4, HIGH);
+}
+
+void esquerda() {
+  digitalWrite(in1, LOW);
+  digitalWrite(in2, HIGH);
+  digitalWrite(in3, HIGH);
+  digitalWrite(in4, LOW);
+}
+
+void direita() {
+  digitalWrite(in1, HIGH);
+  digitalWrite(in2, LOW);
+  digitalWrite(in3, LOW);
+  digitalWrite(in4, HIGH);
+}
+
+void parar() {
+  digitalWrite(in1, LOW);
+  digitalWrite(in2, LOW);
+  digitalWrite(in3, LOW);
+  digitalWrite(in4, LOW);
+}
+
+// Função da Buzina
+void buzina() {
+  for (int i = 0; i < numNotas; i++) {
+    tone(buzzer, notas[i]);
+    delay(100);
+  }
+  noTone(buzzer);
+}
